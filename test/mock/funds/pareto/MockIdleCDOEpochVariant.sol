@@ -60,7 +60,7 @@ contract MockIdleCDOEpochVariant is IIdleCDOEpochVariant {
   uint256 public constant managementFee = 0;
   uint256 public constant unclaimedFees = 0;
 
-  function lastNAVAA() external view returns (uint256) {
+  function lastNAVAA() public view returns (uint256) {
     return _aaTranche.totalSupply() * _virtualPrice / 1e18;
   }
 
@@ -68,8 +68,18 @@ contract MockIdleCDOEpochVariant is IIdleCDOEpochVariant {
     return block.timestamp;
   }
 
+  function priceAA() external view returns (uint256) {
+    return _virtualPrice;
+  }
+
+  /// @dev The mock is its own strategy token: `strategyToken().balanceOf(cdo)` is the NAV the real CDO manages,
+  ///      which always equals `lastNAVAA` here because the mock has no BB tranche and accrues nothing.
   function strategyToken() external view returns (address) {
-    return _underlying;
+    return address(this);
+  }
+
+  function balanceOf(address account) external view returns (uint256) {
+    return account == address(this) ? lastNAVAA() : 0;
   }
 
   function virtualPrice(address) external view override returns (uint256) {
